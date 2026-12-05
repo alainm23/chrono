@@ -57,6 +57,38 @@ void test_slash_parser () {
     assert (result.date.get_year () == 2025);
 }
 
+void test_slash_parser_order () {
+    var parser = new Chrono.SlashParser ();
+
+    parser.day_first = false;
+    var result = parser.parse ("10/01");
+    assert (result != null);
+    assert (result.date.get_month () == 10);
+    assert (result.date.get_day_of_month () == 1);
+
+    parser.day_first = true;
+    result = parser.parse ("10/01");
+    assert (result != null);
+    assert (result.date.get_month () == 1);
+    assert (result.date.get_day_of_month () == 10);
+
+    // Only valid as day/month, even when month/day is preferred.
+    parser.day_first = false;
+    result = parser.parse ("25/12");
+    assert (result != null);
+    assert (result.date.get_month () == 12);
+    assert (result.date.get_day_of_month () == 25);
+
+    // Dots are always day/month.
+    result = parser.parse ("10.01.2025");
+    assert (result != null);
+    assert (result.date.get_month () == 1);
+    assert (result.date.get_day_of_month () == 10);
+
+    // Not a date in either order.
+    assert (parser.parse ("31/31") == null);
+}
+
 void test_time_parser () {
     var chrono = new Chrono.Core ();
     
@@ -340,6 +372,7 @@ void main (string[] args) {
     
     Test.add_func ("/chrono/iso_parser", test_iso_parser);
     Test.add_func ("/chrono/slash_parser", test_slash_parser);
+    Test.add_func ("/chrono/slash_parser_order", test_slash_parser_order);
     Test.add_func ("/chrono/time_parser", test_time_parser);
     Test.add_func ("/chrono/casual_date_parser", test_casual_date_parser);
     Test.add_func ("/chrono/casual_time_parser", test_casual_time_parser);

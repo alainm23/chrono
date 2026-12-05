@@ -23,6 +23,13 @@ namespace Chrono {
     public class SlashParser : Object {
         private Regex slash_regex;
 
+        /**
+         * Whether "a/b" is read as day/month. Defaults to the order of the locale's date
+         * format (month/day in the US, day/month in most other places). Dates with dots
+         * are always day/month.
+         */
+        public bool day_first { get; set; default = locale_is_day_first (); }
+
         //  Date format with slash "/" (or dot ".") between numbers.
         //  For examples:
         //   - 7/10
@@ -47,8 +54,9 @@ namespace Chrono {
                 return null;
             }
             
-            int day = int.parse (match.fetch (1));
-            int month = int.parse (match.fetch (2));
+            int first = int.parse (match.fetch (1));
+            int second = int.parse (match.fetch (2));
+            bool uses_dot = match.fetch (0).contains (".");
             
             var now = new DateTime.now_local ();
             int year = now.get_year ();
@@ -59,6 +67,21 @@ namespace Chrono {
                 if (year < 100) {
                     year += 2000;
                 }
+            }
+
+            bool read_day_first = uses_dot || day_first;
+            int day = read_day_first ? first : second;
+            int month = read_day_first ? second : first;
+
+            // Only one order is a real date (e.g. "25/12" in the US): use that one.
+            if (!is_valid_date (year, month, day) && is_valid_date (year, day, month)) {
+                int swap = day;
+                day = month;
+                month = swap;
+            }
+
+            if (!is_valid_date (year, month, day)) {
+                return null;
             }
             
             var result = new ParseResult ();
@@ -71,6 +94,25 @@ namespace Chrono {
             result.matched_text = match.fetch (0);
             
             return result;
+        }
+
+        private static bool is_valid_date (int year, int month, int day) {
+            return month >= 1 && month <= 12 && day >= 1 &&
+                   day <= GLib.Date.get_days_in_month ((GLib.DateMonth) month, (GLib.DateYear) year);
+        }
+
+        // Formats a date whose day and month can't be confused (22 November) with the
+        // locale's date format (%x) and checks which one comes first.
+        private static bool locale_is_day_first () {
+            string formatted = new DateTime.local (2000, 11, 22, 0, 0, 0).format ("%x");
+            int day_index = formatted.index_of ("22");
+            int month_index = formatted.index_of ("11");
+
+            if (day_index < 0 || month_index < 0) {
+                return true;
+            }
+
+            return day_index < month_index;
         }
     }
 }
