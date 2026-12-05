@@ -28,9 +28,14 @@ libchrono_sources = files(
 
 libchrono_deps = [glib_dep, gobject_dep, gee_dep]
 
+# Bump the soversion only when the ABI breaks (removed or changed public API).
+libchrono_soversion = '1'
+
 libchrono_lib = shared_library(
   'chrono',
   libchrono_sources,
+  version: meson.project_version(),
+  soversion: libchrono_soversion,
   dependencies: libchrono_deps,
   vala_header: 'chrono.h',
   vala_vapi: 'chrono.vapi',
