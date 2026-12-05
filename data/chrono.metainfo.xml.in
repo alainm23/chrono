@@ -22,6 +22,11 @@
   </developer>
 
   <releases>
+    <release version="1.0.1" date="2026-12-04" urgency="medium">
+      <description>
+        <p>Slash dates such as 10/01 now follow the order of the locale's date format: month/day in the US, day/month in most other places. When only one order is a valid date, that one is used. Dates with dots stay day/month.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-05-21" urgency="medium">
       <description>
         <p>Initial release. Extracted from Planify with English and Spanish support.</p>
