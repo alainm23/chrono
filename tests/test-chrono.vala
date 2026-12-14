@@ -409,8 +409,64 @@ void test_dates_without_year () {
     assert (result.date.get_year () == 2020);
 }
 
+void assert_date_time (Chrono.ParseResult? result, int month, int day, int hour, int minute) {
+    assert (result != null && result.date != null);
+    assert (result.date.get_month () == month);
+    assert (result.date.get_day_of_month () == day);
+    assert (result.date.get_hour () == hour);
+    assert (result.date.get_minute () == minute);
+}
+
+// A date and a time next to each other, without "at" in between.
+void test_date_next_to_time () {
+    var chrono = new Chrono.Core ();
+
+    // The issue: the time alone used to win, for today.
+    var result = chrono.parse ("jan 12 2027 10:20");
+    assert_date_time (result, 1, 12, 10, 20);
+    assert (result.date.get_year () == 2027);
+    assert (result.matched_text == "jan 12 2027 10:20");
+
+    // "10" is the start of the time, not the year 2010.
+    result = chrono.parse ("jan 12 10:20");
+    assert_date_time (result, 1, 12, 10, 20);
+    assert (result.date.get_year () != 2010);
+
+    result = chrono.parse ("12 jan 11am");
+    assert_date_time (result, 1, 12, 11, 0);
+
+    result = chrono.parse ("jan 12, 10:20");
+    assert_date_time (result, 1, 12, 10, 20);
+
+    // Only the date and the time are matched, so the rest of the title stays.
+    result = chrono.parse ("Call mom tomorrow 3pm");
+    assert (result != null);
+    assert (result.date.get_hour () == 15);
+    assert (result.matched_text == "tomorrow 3pm");
+
+    result = chrono.parse ("Call mom tomorrow at 3pm");
+    assert (result != null);
+    assert (result.date.get_hour () == 15);
+    assert (result.matched_text == "tomorrow at 3pm");
+
+    // Time before the date.
+    result = chrono.parse ("10:20 jan 12");
+    assert_date_time (result, 1, 12, 10, 20);
+    assert (result.matched_text == "10:20 jan 12");
+
+    // Slash dates.
+    var slash = chrono.parse ("25/12 10:20");
+    assert_date_time (slash, 12, 25, 10, 20);
+
+    // "at" with other words between the date and the time still works, as before.
+    result = chrono.parse ("tomorrow meeting at 3pm");
+    assert (result != null);
+    assert (result.date.get_hour () == 15);
+}
+
 void main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/chrono/date_next_to_time", test_date_next_to_time);
     Test.add_func ("/chrono/upcoming_year", test_upcoming_year);
     Test.add_func ("/chrono/dates_without_year", test_dates_without_year);
     

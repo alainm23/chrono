@@ -28,11 +28,17 @@ namespace Chrono {
     public class ESDateTimeComboParser : Object {
         private Regex combo_regex;
         private ESCasualDateParser casual_parser;
+        private ESMonthNameParser month_parser;
+        private SlashParser slash_parser;
         private TimeParser time_parser;
+        private DateTimeCombo date_time_combo;
         
         public ESDateTimeComboParser () {
             casual_parser = new ESCasualDateParser ();
+            month_parser = new ESMonthNameParser ();
+            slash_parser = new SlashParser ();
             time_parser = new TimeParser ();
+            date_time_combo = new DateTimeCombo ("a\\s+las?");
             
             try {
                 // Match: [date expression] a las [time expression]
@@ -46,6 +52,19 @@ namespace Chrono {
         }
         
         public ParseResult? parse (string text) {
+            // A date with the time right next to it: "12 de enero 10:20", "mañana a las 3pm".
+            ParseResult? combined = date_time_combo.combine (text, casual_parser.parse (text));
+            if (combined == null) {
+                combined = date_time_combo.combine (text, month_parser.parse (text));
+            }
+            if (combined == null) {
+                combined = date_time_combo.combine (text, slash_parser.parse (text));
+            }
+            if (combined != null) {
+                return combined;
+            }
+
+            // Otherwise a date and a time with "a las" between them and other words around.
             MatchInfo match;
             if (!combo_regex.match (text, 0, out match)) {
                 return null;

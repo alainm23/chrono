@@ -22,6 +22,11 @@
   </developer>
 
   <releases>
+    <release version="1.0.3" date="2026-12-12" urgency="medium">
+      <description>
+        <p>A date and a time written next to each other are now joined without "at" or "a las", such as "jan 12 2027 10:20", "tomorrow 3pm", "1/12 10:20" or "10:20 jan 12". Before, the time alone was used, for today. "jan 12 10:20" no longer reads 10 as the year 2010.</p>
+      </description>
+    </release>
     <release version="1.0.2" date="2026-12-11" urgency="medium">
       <description>
         <p>Dates written without a year, such as "jan 12", "12 de enero" or 1/12, no longer fall in the past: if the date has already passed this year, the next year is used. Month names alone count as upcoming during that month. A year that is written is kept as it is.</p>
