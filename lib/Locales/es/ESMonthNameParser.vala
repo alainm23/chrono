@@ -52,6 +52,8 @@ namespace Chrono {
             var now = new DateTime.now_local ();
             year = now.get_year ();
             day = 1;
+            bool has_year = false;
+            bool month_only = false;
             
             // Format: 15 de marzo or 15 marzo 2024
             string? day_str = match.fetch (1);
@@ -66,6 +68,7 @@ namespace Chrono {
                 string? year_str = match.fetch (3);
                 if (year_str != null && year_str.length > 0) {
                     year = int.parse (year_str);
+                    has_year = true;
                     if (year < 100) {
                         year += 2000;
                     }
@@ -83,6 +86,7 @@ namespace Chrono {
                     string? year_str = match.fetch (5);
                     if (year_str != null && year_str.length > 0) {
                         year = int.parse (year_str);
+                        has_year = true;
                     }
                 } else {
                     month_str = match.fetch (6);
@@ -102,6 +106,7 @@ namespace Chrono {
                         string? year_str = match.fetch (8);
                         if (year_str != null && year_str.length > 0) {
                             year = int.parse (year_str);
+                            has_year = true;
                             if (year < 100) {
                                 year += 2000;
                             }
@@ -113,6 +118,7 @@ namespace Chrono {
                             return null;
                         }
                         month = month_val;
+                        month_only = true;
                     }
                 }
             }
@@ -121,6 +127,15 @@ namespace Chrono {
                 return null;
             }
             
+            // Without a year, a date that has passed means the next one.
+            if (!has_year) {
+                year = upcoming_year (month, month_only ? 0 : day, now);
+            }
+
+            if (!is_valid_date (year, month, day)) {
+                return null;
+            }
+
             var result = new ParseResult ();
             result.date = new DateTime.local (year, month, day, 0, 0, 0);
             

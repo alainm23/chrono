@@ -367,8 +367,52 @@ void test_recurrence_parser () {
     print ("  Type: %s\n---\n", result.recurrence.recurrence_type.to_string ());
 }
 
+void test_upcoming_year () {
+    var today = new DateTime.local (2026, 12, 11, 18, 30, 0);
+
+    // Already passed this year: next year.
+    assert (Chrono.upcoming_year (1, 12, today) == 2027);
+    assert (Chrono.upcoming_year (12, 10, today) == 2027);
+    // Today and later: this year, whatever the time.
+    assert (Chrono.upcoming_year (12, 11, today) == 2026);
+    assert (Chrono.upcoming_year (12, 25, today) == 2026);
+    // A whole month counts as upcoming during that month.
+    assert (Chrono.upcoming_year (12, 0, today) == 2026);
+    assert (Chrono.upcoming_year (1, 0, today) == 2027);
+    // 29 February: the next leap year.
+    assert (Chrono.upcoming_year (2, 29, today) == 2028);
+    assert (Chrono.upcoming_year (2, 29, new DateTime.local (2028, 3, 1, 0, 0, 0)) == 2032);
+}
+
+// Dates without a year are never before today; a written year is kept.
+void test_dates_without_year () {
+    var chrono = new Chrono.Core ();
+    var now = new DateTime.now_local ();
+    var today = new DateTime.local (now.get_year (), now.get_month (), now.get_day_of_month (), 0, 0, 0);
+
+    string[] inputs = { "jan 12", "12 jan", "dec 1", "january", "1/12", "12/1" };
+    foreach (string input in inputs) {
+        var result = chrono.parse (input);
+        assert (result != null);
+        if (input != "january") {
+            assert (result.date.compare (today) >= 0);
+        }
+    }
+
+    var spanish = new Chrono.Core ("es");
+    var result = spanish.parse ("12 de enero");
+    assert (result != null);
+    assert (result.date.compare (today) >= 0);
+
+    result = chrono.parse ("jan 12 2020");
+    assert (result != null);
+    assert (result.date.get_year () == 2020);
+}
+
 void main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/chrono/upcoming_year", test_upcoming_year);
+    Test.add_func ("/chrono/dates_without_year", test_dates_without_year);
     
     Test.add_func ("/chrono/iso_parser", test_iso_parser);
     Test.add_func ("/chrono/slash_parser", test_slash_parser);

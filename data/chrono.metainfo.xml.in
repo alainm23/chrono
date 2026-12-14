@@ -22,6 +22,11 @@
   </developer>
 
   <releases>
+    <release version="1.0.2" date="2026-12-11" urgency="medium">
+      <description>
+        <p>Dates written without a year, such as "jan 12", "12 de enero" or 1/12, no longer fall in the past: if the date has already passed this year, the next year is used. Month names alone count as upcoming during that month. A year that is written is kept as it is.</p>
+      </description>
+    </release>
     <release version="1.0.1" date="2026-12-04" urgency="medium">
       <description>
         <p>Slash dates such as 10/01 now follow the order of the locale's date format: month/day in the US, day/month in most other places. When only one order is a valid date, that one is used. Dates with dots stay day/month.</p>
