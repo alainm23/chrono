@@ -4,6 +4,7 @@ libchrono_sources = files(
   'Parser.vala',
   'ParseResult.vala',
   'RecurrenceRule.vala',
+  'Common/DateTimeCombo.vala',
   'Common/DateUtils.vala',
   'Common/ISOParser.vala',
   'Common/SlashParser.vala',

@@ -24,6 +24,8 @@ namespace Chrono {
      * English month name parser
      * 
      * Supports: 15 March, March 15, 15 Mar 2024, Mar 15 2024, January 2012, January, Jan
+     *
+     * A number after the day is a year unless it's the start of a time ("jan 12 10:20").
      */
     public class ENMonthNameParser : Object {
         private Regex month_regex;
@@ -31,9 +33,9 @@ namespace Chrono {
         public ENMonthNameParser () {
             try {
                 month_regex = new Regex (
-                    "\\b(\\d{1,2})\\s+(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\\b(?:\\s+(\\d{2,4}))?|" +
+                    "(?<![:\\d])\\b(\\d{1,2})\\s+(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\\b(?:\\s+(\\d{2,4})(?![\\d:]|\\s*(?:am|pm)\\b))?|" +
                     "\\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\\b(?:,?\\s+(\\d{4}))|" +
-                    "\\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\\b\\s+(\\d{1,2})(?:,?\\s+(\\d{2,4}))?|" +
+                    "\\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\\b\\s+(\\d{1,2})(?:,?\\s+(\\d{2,4})(?![\\d:]|\\s*(?:am|pm)\\b))?|" +
                     "\\b(january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec)\\b",
                     RegexCompileFlags.CASELESS
                 );

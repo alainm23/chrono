@@ -23,18 +23,22 @@ namespace Chrono {
     /**
      * English date + time combination parser
      * 
-     * Supports: tomorrow at 3pm, Monday at 9am, March 15 at 14:30
+     * Supports: tomorrow at 3pm, March 15 at 14:30, jan 12 2027 10:20, 1/12 10:20, 10:20 jan 12
      */
     public class ENDateTimeComboParser : Object {
         private Regex combo_regex;
         private ENCasualDateParser casual_parser;
         private ENMonthNameParser month_parser;
+        private SlashParser slash_parser;
         private TimeParser time_parser;
+        private DateTimeCombo date_time_combo;
         
         public ENDateTimeComboParser () {
             casual_parser = new ENCasualDateParser ();
             month_parser = new ENMonthNameParser ();
+            slash_parser = new SlashParser ();
             time_parser = new TimeParser ();
+            date_time_combo = new DateTimeCombo ("at");
             
             try {
                 // Match: [date expression] at [time expression]
@@ -48,6 +52,19 @@ namespace Chrono {
         }
         
         public ParseResult? parse (string text) {
+            // A date with the time right next to it: "jan 12 10:20", "tomorrow at 3pm", "10:20 jan 12".
+            ParseResult? combined = date_time_combo.combine (text, casual_parser.parse (text));
+            if (combined == null) {
+                combined = date_time_combo.combine (text, month_parser.parse (text));
+            }
+            if (combined == null) {
+                combined = date_time_combo.combine (text, slash_parser.parse (text));
+            }
+            if (combined != null) {
+                return combined;
+            }
+
+            // Otherwise a date and a time with "at" between them and other words around.
             MatchInfo match;
             if (!combo_regex.match (text, 0, out match)) {
                 return null;

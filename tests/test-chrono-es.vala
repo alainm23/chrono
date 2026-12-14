@@ -238,8 +238,33 @@ void test_es_datetime_combo_parser () {
     assert (result.date.get_minute () == 30);
 }
 
+// A date and a time next to each other, without "a las" in between.
+void test_es_date_next_to_time () {
+    var chrono = new Chrono.Core ("es");
+
+    var result = chrono.parse ("12 de enero de 2027 10:20");
+    assert (result != null);
+    assert (result.date.get_year () == 2027);
+    assert (result.date.get_month () == 1);
+    assert (result.date.get_day_of_month () == 12);
+    assert (result.date.get_hour () == 10);
+    assert (result.date.get_minute () == 20);
+    assert (result.matched_text == "12 de enero de 2027 10:20");
+
+    result = chrono.parse ("Llamar a mamá mañana 3pm");
+    assert (result != null);
+    assert (result.date.get_hour () == 15);
+    assert (result.matched_text == "mañana 3pm");
+
+    result = chrono.parse ("12 de enero a las 10:20");
+    assert (result != null);
+    assert (result.date.get_month () == 1);
+    assert (result.date.get_hour () == 10);
+}
+
 void main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/chrono/es/date_next_to_time", test_es_date_next_to_time);
 
     Test.add_func ("/chrono/es/iso_parser", test_es_iso_parser);
     Test.add_func ("/chrono/es/casual_date_parser", test_es_casual_date_parser);
