@@ -59,11 +59,15 @@ namespace Chrono {
             bool uses_dot = match.fetch (0).contains (".");
             
             var now = new DateTime.now_local ();
-            int year = now.get_year ();
+            // Without a year, check the day in a leap year so "29/2" is accepted; the real year
+            // is picked below, once the order of day and month is known.
+            int year = 2000;
+            bool has_year = false;
             
             string? year_str = match.fetch (3);
             if (year_str != null && year_str.length > 0) {
                 year = int.parse (year_str);
+                has_year = true;
                 if (year < 100) {
                     year += 2000;
                 }
@@ -83,6 +87,11 @@ namespace Chrono {
             if (!is_valid_date (year, month, day)) {
                 return null;
             }
+
+            // Without a year, a date that has passed means the next one.
+            if (!has_year) {
+                year = upcoming_year (month, day, now);
+            }
             
             var result = new ParseResult ();
             result.date = new DateTime.local (year, month, day, 0, 0, 0);
@@ -94,11 +103,6 @@ namespace Chrono {
             result.matched_text = match.fetch (0);
             
             return result;
-        }
-
-        private static bool is_valid_date (int year, int month, int day) {
-            return month >= 1 && month <= 12 && day >= 1 &&
-                   day <= GLib.Date.get_days_in_month ((GLib.DateMonth) month, (GLib.DateYear) year);
         }
 
         // Formats a date whose day and month can't be confused (22 November) with the
