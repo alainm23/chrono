@@ -26,6 +26,7 @@ namespace Chrono {
         private SlashParser slash_parser;
         private TimeParser time_parser;
         private ESCasualDateParser casual_parser;
+        private ESWeekdayParser weekday_parser;
         private ESCasualTimeParser casual_time_parser;
         private ESMonthNameParser month_parser;
         private ESRelativeDateFormatParser relative_parser;
@@ -37,6 +38,7 @@ namespace Chrono {
             slash_parser = new SlashParser ();
             time_parser = new TimeParser ();
             casual_parser = new ESCasualDateParser ();
+            weekday_parser = new ESWeekdayParser ();
             casual_time_parser = new ESCasualTimeParser ();
             month_parser = new ESMonthNameParser ();
             relative_parser = new ESRelativeDateFormatParser ();
@@ -67,6 +69,11 @@ namespace Chrono {
             }
             
             result = casual_parser.parse (text);
+            if (result != null) {
+                return result;
+            }
+            
+            result = weekday_parser.parse (text);
             if (result != null) {
                 return result;
             }

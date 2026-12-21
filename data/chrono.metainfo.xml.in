@@ -22,6 +22,11 @@
   </developer>
 
   <releases>
+    <release version="1.0.4" date="2026-12-21" urgency="medium">
+      <description>
+        <p>Weekdays are now recognized, such as "monday", "next friday", "this friday at 3pm", "el próximo lunes" or "el viernes a las 10:00". Before, only the time was used, for today. A plain or "next" weekday is the next one after today; "this" and "este" are today on that weekday.</p>
+      </description>
+    </release>
     <release version="1.0.3" date="2026-12-12" urgency="medium">
       <description>
         <p>A date and a time written next to each other are now joined without "at" or "a las", such as "jan 12 2027 10:20", "tomorrow 3pm", "1/12 10:20" or "10:20 jan 12". Before, the time alone was used, for today. "jan 12 10:20" no longer reads 10 as the year 2010.</p>

@@ -23,11 +23,13 @@ namespace Chrono {
     /**
      * English date + time combination parser
      * 
-     * Supports: tomorrow at 3pm, March 15 at 14:30, jan 12 2027 10:20, 1/12 10:20, 10:20 jan 12
+     * Supports: tomorrow at 3pm, March 15 at 14:30, jan 12 2027 10:20, 1/12 10:20, 10:20 jan 12,
+     * next monday at 3pm
      */
     public class ENDateTimeComboParser : Object {
         private Regex combo_regex;
         private ENCasualDateParser casual_parser;
+        private ENWeekdayParser weekday_parser;
         private ENMonthNameParser month_parser;
         private SlashParser slash_parser;
         private TimeParser time_parser;
@@ -35,6 +37,7 @@ namespace Chrono {
         
         public ENDateTimeComboParser () {
             casual_parser = new ENCasualDateParser ();
+            weekday_parser = new ENWeekdayParser ();
             month_parser = new ENMonthNameParser ();
             slash_parser = new SlashParser ();
             time_parser = new TimeParser ();
@@ -54,6 +57,9 @@ namespace Chrono {
         public ParseResult? parse (string text) {
             // A date with the time right next to it: "jan 12 10:20", "tomorrow at 3pm", "10:20 jan 12".
             ParseResult? combined = date_time_combo.combine (text, casual_parser.parse (text));
+            if (combined == null) {
+                combined = date_time_combo.combine (text, weekday_parser.parse (text));
+            }
             if (combined == null) {
                 combined = date_time_combo.combine (text, month_parser.parse (text));
             }
@@ -75,6 +81,9 @@ namespace Chrono {
             
             // Parse date part
             ParseResult? date_result = casual_parser.parse (date_part);
+            if (date_result == null) {
+                date_result = weekday_parser.parse (date_part);
+            }
             if (date_result == null) {
                 date_result = month_parser.parse (date_part);
             }

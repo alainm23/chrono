@@ -1,0 +1,84 @@
+/*
+ * Copyright © 2026 Alain M. (https://github.com/alainm23/planify)
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public
+ * License as published by the Free Software Foundation; either
+ * version 3 of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public
+ * License along with this program; if not, write to the
+ * Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
+ * Boston, MA 02110-1301 USA
+ *
+ * Authored by: Alain M. <alainmh23@gmail.com>
+ */
+
+namespace Chrono {
+    /**
+     * English weekday parser
+     *
+     * Supports: monday, on friday, this friday, next monday, on next monday
+     *
+     * A plain or "next" weekday is the next one after today ("monday" on a Monday is a week
+     * away); "this" is today when it's that day. Abbreviations are left out, since "sun",
+     * "sat" and "wed" are common words in a task title.
+     */
+    public class ENWeekdayParser : Object {
+        private Regex weekday_regex;
+
+        public ENWeekdayParser () {
+            try {
+                weekday_regex = new Regex (
+                    "\\b(?:on\\s+)?(?:(this|next)\\s+)?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\\b",
+                    RegexCompileFlags.CASELESS
+                );
+            } catch (Error e) {
+                warning ("Error creating weekday regex: %s", e.message);
+            }
+        }
+
+        public ParseResult? parse (string text) {
+            MatchInfo match;
+            if (!weekday_regex.match (text, 0, out match)) {
+                return null;
+            }
+
+            string modifier = (match.fetch (1) ?? "").down ();
+            int weekday = get_weekday (match.fetch (2).down ());
+            if (weekday < 1) {
+                return null;
+            }
+
+            var result = new ParseResult ();
+            result.date = next_weekday (new DateTime.now_local (), weekday, modifier == "this");
+
+            int start_pos, end_pos;
+            match.fetch_pos (0, out start_pos, out end_pos);
+            result.start_index = start_pos;
+            result.end_index = end_pos;
+            result.matched_text = match.fetch (0);
+
+            return result;
+        }
+
+        // 1 is Monday, as in GLib.DateTime.get_day_of_week ().
+        private static int get_weekday (string name) {
+            switch (name) {
+                case "monday": return 1;
+                case "tuesday": return 2;
+                case "wednesday": return 3;
+                case "thursday": return 4;
+                case "friday": return 5;
+                case "saturday": return 6;
+                case "sunday": return 7;
+                default: return 0;
+            }
+        }
+    }
+}

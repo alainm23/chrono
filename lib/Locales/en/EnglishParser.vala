@@ -27,6 +27,7 @@ namespace Chrono {
         private SlashParser slash_parser;
         private TimeParser time_parser;
         private ENCasualDateParser casual_parser;
+        private ENWeekdayParser weekday_parser;
         private ENCasualTimeParser casual_time_parser;
         private ENMonthNameParser month_parser;
         private ENRelativeDateFormatParser relative_parser;
@@ -39,6 +40,7 @@ namespace Chrono {
             slash_parser = new SlashParser ();
             time_parser = new TimeParser ();
             casual_parser = new ENCasualDateParser ();
+            weekday_parser = new ENWeekdayParser ();
             casual_time_parser = new ENCasualTimeParser ();
             month_parser = new ENMonthNameParser ();
             relative_parser = new ENRelativeDateFormatParser ();
@@ -76,6 +78,11 @@ namespace Chrono {
             }
             
             result = casual_parser.parse (text);
+            if (result != null) {
+                return result;
+            }
+            
+            result = weekday_parser.parse (text);
             if (result != null) {
                 return result;
             }

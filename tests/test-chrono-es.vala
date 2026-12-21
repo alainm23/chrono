@@ -262,8 +262,62 @@ void test_es_date_next_to_time () {
     assert (result.date.get_hour () == 10);
 }
 
+// Days until the next @weekday after today: 1 to 7.
+int es_days_to (int weekday) {
+    int days = (weekday - new GLib.DateTime.now_local ().get_day_of_week () + 7) % 7;
+    return days == 0 ? 7 : days;
+}
+
+void es_assert_in_days (GLib.DateTime? date, int days) {
+    assert (date != null);
+    var expected = new GLib.DateTime.now_local ().add_days (days);
+    assert (date.get_year () == expected.get_year ());
+    assert (date.get_day_of_year () == expected.get_day_of_year ());
+}
+
+void test_es_weekday_parser () {
+    var chrono = new Chrono.Core ("es");
+
+    var result = chrono.parse ("Llamar a mamá el viernes");
+    assert (result != null);
+    es_assert_in_days (result.date, es_days_to (5));
+    assert (result.matched_text == "el viernes");
+
+    result = chrono.parse ("Llamar a mamá el próximo lunes");
+    assert (result != null);
+    es_assert_in_days (result.date, es_days_to (1));
+    assert (result.matched_text == "el próximo lunes");
+
+    result = chrono.parse ("Llamar a mamá el lunes que viene");
+    assert (result != null);
+    es_assert_in_days (result.date, es_days_to (1));
+    assert (result.matched_text == "el lunes que viene");
+
+    // "este" is today on that weekday.
+    result = chrono.parse ("Llamar a mamá este viernes");
+    assert (result != null);
+    es_assert_in_days (result.date, es_days_to (5) % 7);
+
+    // Accents are optional.
+    result = chrono.parse ("Revisar el miercoles");
+    assert (result != null);
+    assert (result.date.get_day_of_week () == 3);
+
+    result = chrono.parse ("Revisar el sábado");
+    assert (result != null);
+    assert (result.date.get_day_of_week () == 6);
+
+    // With a time.
+    result = chrono.parse ("Llamar a mamá el próximo lunes a las 3pm");
+    assert (result != null);
+    assert (result.date.get_day_of_week () == 1);
+    assert (result.date.get_hour () == 15);
+    assert (result.matched_text == "el próximo lunes a las 3pm");
+}
+
 void main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/chrono/es/weekday_parser", test_es_weekday_parser);
     Test.add_func ("/chrono/es/date_next_to_time", test_es_date_next_to_time);
 
     Test.add_func ("/chrono/es/iso_parser", test_es_iso_parser);

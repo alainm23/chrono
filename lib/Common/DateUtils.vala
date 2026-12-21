@@ -54,6 +54,27 @@ namespace Chrono {
     }
 
     /**
+     * The next @weekday after @today, at midnight. On that weekday itself it's a week later,
+     * unless @include_today is set ("this friday" on a Friday is today).
+     *
+     * @param weekday The day of the week, from 1 (Monday) to 7 (Sunday).
+     * @param today The date to count from; only its day is used, not the time.
+     * @param include_today Whether today counts when it's @weekday.
+     * @return The date of that weekday.
+     *
+     * @since 1.0.4
+     */
+    public GLib.DateTime next_weekday (GLib.DateTime today, int weekday, bool include_today = false) {
+        int days = (weekday - today.get_day_of_week () + 7) % 7;
+        if (days == 0 && !include_today) {
+            days = 7;
+        }
+
+        var date = today.add_days (days);
+        return new GLib.DateTime.local (date.get_year (), date.get_month (), date.get_day_of_month (), 0, 0, 0);
+    }
+
+    /**
      * Whether @day exists in @month of @year.
      *
      * @since 1.0.2
