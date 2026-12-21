@@ -464,8 +464,91 @@ void test_date_next_to_time () {
     assert (result.date.get_hour () == 15);
 }
 
+// Midnight of the date @days from today.
+GLib.DateTime days_from_today (int days) {
+    var date = new GLib.DateTime.now_local ().add_days (days);
+    return new GLib.DateTime.local (date.get_year (), date.get_month (), date.get_day_of_month (), 0, 0, 0);
+}
+
+void assert_same_day (GLib.DateTime? date, GLib.DateTime expected) {
+    assert (date != null);
+    assert (date.get_year () == expected.get_year ());
+    assert (date.get_day_of_year () == expected.get_day_of_year ());
+}
+
+void test_next_weekday () {
+    // Wednesday 14 October 2026, in the afternoon.
+    var wednesday = new GLib.DateTime.local (2026, 10, 14, 15, 30, 0);
+
+    // Friday is two days later; Monday is in the next week.
+    assert_same_day (Chrono.next_weekday (wednesday, 5), new GLib.DateTime.local (2026, 10, 16, 0, 0, 0));
+    assert_same_day (Chrono.next_weekday (wednesday, 1), new GLib.DateTime.local (2026, 10, 19, 0, 0, 0));
+
+    // The same weekday is a week later, unless today counts.
+    assert_same_day (Chrono.next_weekday (wednesday, 3), new GLib.DateTime.local (2026, 10, 21, 0, 0, 0));
+    assert_same_day (Chrono.next_weekday (wednesday, 3, true), new GLib.DateTime.local (2026, 10, 14, 0, 0, 0));
+
+    // The time is dropped.
+    assert (Chrono.next_weekday (wednesday, 5).get_hour () == 0);
+
+    // Across the end of a month and of a year.
+    var thursday = new GLib.DateTime.local (2026, 12, 31, 9, 0, 0);
+    assert_same_day (Chrono.next_weekday (thursday, 1), new GLib.DateTime.local (2027, 1, 4, 0, 0, 0));
+}
+
+void test_weekday_parser () {
+    var chrono = new Chrono.Core ();
+    int today = new GLib.DateTime.now_local ().get_day_of_week ();
+
+    // Days until the next Friday after today: 1 to 7.
+    int to_friday = (5 - today + 7) % 7;
+    if (to_friday == 0) {
+        to_friday = 7;
+    }
+
+    var result = chrono.parse ("Call mom friday");
+    assert (result != null);
+    assert_same_day (result.date, days_from_today (to_friday));
+    assert (result.matched_text == "friday");
+
+    result = chrono.parse ("Call mom on Friday");
+    assert (result != null);
+    assert_same_day (result.date, days_from_today (to_friday));
+    assert (result.matched_text == "on Friday");
+
+    result = chrono.parse ("Call mom next friday");
+    assert (result != null);
+    assert_same_day (result.date, days_from_today (to_friday));
+    assert (result.matched_text == "next friday");
+
+    // "this" is today on that weekday.
+    result = chrono.parse ("Call mom this friday");
+    assert (result != null);
+    assert_same_day (result.date, days_from_today (to_friday % 7));
+    assert (result.matched_text == "this friday");
+
+    // The issue: the time alone used to win, for today.
+    result = chrono.parse ("Call mom next monday at 3pm");
+    assert (result != null);
+    assert (result.date.get_day_of_week () == 1);
+    assert (result.date.get_hour () == 15);
+    assert (result.matched_text == "next monday at 3pm");
+
+    result = chrono.parse ("monday 10:20");
+    assert (result != null);
+    assert (result.date.get_day_of_week () == 1);
+    assert (result.date.get_hour () == 10);
+    assert (result.date.get_minute () == 20);
+
+    // Not part of another word, and no abbreviations.
+    assert (chrono.parse ("Read Mondays newsletter") == null);
+    assert (chrono.parse ("Go out in the sun") == null);
+}
+
 void main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/chrono/next_weekday", test_next_weekday);
+    Test.add_func ("/chrono/weekday_parser", test_weekday_parser);
     Test.add_func ("/chrono/date_next_to_time", test_date_next_to_time);
     Test.add_func ("/chrono/upcoming_year", test_upcoming_year);
     Test.add_func ("/chrono/dates_without_year", test_dates_without_year);

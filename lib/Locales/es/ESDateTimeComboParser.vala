@@ -23,11 +23,13 @@ namespace Chrono {
     /**
      * Spanish date + time combination parser
      * 
-     * Supports: mañana a las 3pm, lunes a las 9am, 15 de marzo a las 14:30
+     * Supports: mañana a las 3pm, lunes a las 9am, 15 de marzo a las 14:30,
+     * el próximo lunes a las 3pm
      */
     public class ESDateTimeComboParser : Object {
         private Regex combo_regex;
         private ESCasualDateParser casual_parser;
+        private ESWeekdayParser weekday_parser;
         private ESMonthNameParser month_parser;
         private SlashParser slash_parser;
         private TimeParser time_parser;
@@ -35,6 +37,7 @@ namespace Chrono {
         
         public ESDateTimeComboParser () {
             casual_parser = new ESCasualDateParser ();
+            weekday_parser = new ESWeekdayParser ();
             month_parser = new ESMonthNameParser ();
             slash_parser = new SlashParser ();
             time_parser = new TimeParser ();
@@ -54,6 +57,9 @@ namespace Chrono {
         public ParseResult? parse (string text) {
             // A date with the time right next to it: "12 de enero 10:20", "mañana a las 3pm".
             ParseResult? combined = date_time_combo.combine (text, casual_parser.parse (text));
+            if (combined == null) {
+                combined = date_time_combo.combine (text, weekday_parser.parse (text));
+            }
             if (combined == null) {
                 combined = date_time_combo.combine (text, month_parser.parse (text));
             }
@@ -75,6 +81,9 @@ namespace Chrono {
             
             // Parse date part
             ParseResult? date_result = casual_parser.parse (date_part);
+            if (date_result == null) {
+                date_result = weekday_parser.parse (date_part);
+            }
             
             if (date_result == null || date_result.date == null) {
                 return null;

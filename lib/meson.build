@@ -18,6 +18,7 @@ libchrono_sources = files(
   'Locales/en/ENRecurrenceParser.vala',
   'Locales/en/ENRelativeDateFormatParser.vala',
   'Locales/en/ENTimeExpressionParser.vala',
+  'Locales/en/ENWeekdayParser.vala',
   'Locales/es/ESCasualDateParser.vala',
   'Locales/es/ESCasualTimeParser.vala',
   'Locales/es/ESConstants.vala',
@@ -25,6 +26,7 @@ libchrono_sources = files(
   'Locales/es/ESMonthNameParser.vala',
   'Locales/es/ESRelativeDateFormatParser.vala',
   'Locales/es/ESTimeExpressionParser.vala',
+  'Locales/es/ESWeekdayParser.vala',
   'Locales/es/SpanishParser.vala',
 )
 
